@@ -1,14 +1,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useRef, useState } from "react";
 import * as Cesium from "cesium";
-import '../App.css'
+import { Toaster, toast } from "react-hot-toast";
 
 /* ───────────── CESIUM CORE ───────────── */
 import { initViewer } from "../cesium/initViewer";
-import { enterCityMode, enableBuildingAQISelection } from "../cesium/cityMode";
-import { enterStreetMode } from "../cesium/streetMode";
+import {
+  enableMultiBuildingSelection,
+  type SelectedBuilding,
+} from "../cesium/cityMode";
+import {
+  findNearestStation,
+  showSelectedStationPin,
+  flyToStation,
+  flyToIndiaOverview,
+  type NearestStationMatch,
+} from "../cesium/indianStations";
 
-/* ───────────── INTERVENTIONS ───────────── */
+/* ───────────── ECOBLOCKS 3D INTERVENTIONS ───────────── */
 import { addGreenWall } from "../cesium/interventions/greenWall";
 import { addAlgaePanels } from "../cesium/interventions/algae";
 import { addDirectAirCapture } from "../cesium/interventions/dac";
@@ -16,234 +25,341 @@ import { addRetrofit } from "../cesium/interventions/retrofit";
 import { addBiochar } from "../cesium/interventions/biochar";
 import { addCoolRoofSolar } from "../cesium/interventions/coolRoof";
 
-/* ───────────── API LAYER ───────────── */
-import { fetchAQIData } from "../api/aqi";
+/* ───────────── API & UI ───────────── */
+import { fetchAQIData, type BlockData } from "../api/aqi";
 import { runSimulation } from "../api/simulate";
-
-/* ───────────── UI COMPONENTS ───────────── */
+import {
+  fetchStations,
+  fetchAnalytics,
+  fetchForensics,
+  fetchModelParams,
+  type StationInfo,
+} from "../api/india";
 import { Sidebar } from "./Sidebar";
-import { Dashboard } from "./Dashboard";
-import { Wallet } from "./Wallet";
+import { EcoTwinPanel } from "./EcoTwinPanel";
 import { AnalyticsView } from "./AnalyticsView";
 
-import '../App.css';
-import { Toaster } from 'react-hot-toast';
-
-Cesium.Ion.defaultAccessToken = import.meta.env.VITE_CESIUM_ION_TOKEN;
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000/api";
+
+const USD_TO_INR = 85;
+const INTERVENTION_COSTS: Record<string, number> = {
+  "Green Wall": 12000 * USD_TO_INR,
+  "Algae Panel": 25000 * USD_TO_INR,
+  "Direct Air Capture": 80000 * USD_TO_INR,
+  "Building Retrofit": 45000 * USD_TO_INR,
+  "Biochar": 8000 * USD_TO_INR,
+  "Cool Roof + Solar": 35000 * USD_TO_INR,
+};
 
 const DashboardPage: React.FC = () => {
   const viewerRef = useRef<HTMLDivElement | null>(null);
   const viewer = useRef<Cesium.Viewer | null>(null);
-  const interventionRef = useRef<any>(null);
+  const pickerRef = useRef<ReturnType<typeof enableMultiBuildingSelection> | null>(null);
+  const deployedInterventionsRef = useRef<any[]>([]);
 
-  // 1. STATE DEFINITIONS
-  const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null);
-  const [aqi, setAQI] = useState<number | null>(null);
-  const [traffic, setTraffic] = useState<string | null>(null);
-  const [buildingDensity, setBuildingDensity] = useState<string | null>(null);
+  // EcoBlocks original building/location state
+  const [clickedCoords, setClickedCoords] = useState<{ lat: number; lon: number } | null>(null);
+  const [selectedBuildings, setSelectedBuildings] = useState<SelectedBuilding[]>([]);
+  const [liveData, setLiveData] = useState<BlockData | null>(null);
+  const [liveLoading, setLiveLoading] = useState(false);
 
-  // FIXED: Restored missing state variables
-  const [areaType, setAreaType] = useState<string | null>(null);
-  const [treeDensity, setTreeDensity] = useState<string | null>(null);
-  const [counts, setCounts] = useState({ buildings: 0, trees: 0 });
-
-  const selectionController = useRef<any>(null);
+  // Simulation state (scoped ONLY to selected buildings!)
   const [selectedIntervention, setSelectedIntervention] = useState<string | null>(null);
   const [simulationResult, setSimulationResult] = useState<any>(null);
-  const [credits, setCredits] = useState(0);
+  const [simulating, setSimulating] = useState(false);
   const [showAnalytics, setShowAnalytics] = useState(false);
 
-  /* INIT CESIUM */
+  // EcoTwin India CPCB data state
+  const [stations, setStations] = useState<StationInfo[]>([]);
+  const [stationsRef, setStationsRef] = useState<StationInfo[]>([]);
+  const stationsLiveRef = useRef<StationInfo[]>([]);
+  const [cityOrder, setCityOrder] = useState<string[]>(["Delhi", "Bengaluru", "Chennai", "Kolkata", "Mumbai"]);
+  const [selectedStation, setSelectedStation] = useState<StationInfo | null>(null);
+  const [nearestMatch, setNearestMatch] = useState<NearestStationMatch | null>(null);
+  const [analytics, setAnalytics] = useState<any>(null);
+  const [forensics, setForensics] = useState<any>(null);
+  const [modelParams, setModelParams] = useState<any>(null);
+  const [backendError, setBackendError] = useState<string | null>(null);
+
+  useEffect(() => {
+    stationsLiveRef.current = stationsRef;
+  }, [stationsRef]);
+
+  /* 1. INIT CLEAN 3D GLOBE + MULTI-BUILDING PICKER */
   useEffect(() => {
     if (!viewerRef.current) return;
-    viewer.current = initViewer(viewerRef.current);
-    enterCityMode(viewer.current);
+    const v = initViewer(viewerRef.current);
+    viewer.current = v;
 
-    const handler = new Cesium.ScreenSpaceEventHandler(viewer.current.scene.canvas);
-    handler.setInputAction((click: { position: Cesium.Cartesian2; }) => {
-      const cartesian = viewer.current!.scene.pickPosition(click.position);
-      if (!cartesian) return;
-      const cartographic = Cesium.Cartographic.fromCartesian(cartesian);
-      setCoords({
-        lat: Cesium.Math.toDegrees(cartographic.latitude),
-        lon: Cesium.Math.toDegrees(cartographic.longitude)
-      });
-    }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+    pickerRef.current = enableMultiBuildingSelection(v, {
+      onBuildingsChange: (bldgs) => {
+        setSelectedBuildings(bldgs);
+        setSimulationResult(null);
+      },
+      onLocationClick: (lat, lon) => {
+        setClickedCoords({ lat, lon });
+        const list = stationsLiveRef.current;
+        if (list.length > 0) {
+          const match = findNearestStation(lat, lon, list);
+          setNearestMatch(match);
+          // Auto-open CPCB station side-by-side ONLY when clicked building is within 15 km!
+          if (match && match.withinCatchment) {
+            setSelectedStation(match.station);
+          }
+        }
+      },
+    });
 
     return () => {
-      handler.destroy();
-      viewer.current?.destroy();
+      deployedInterventionsRef.current.forEach((h) => {
+        try { h?.remove(); } catch { /* ignore */ }
+      });
+      deployedInterventionsRef.current = [];
+      pickerRef.current?.destroy();
+      v.destroy();
     };
   }, []);
 
-  /* DATA FETCH */
+  /* 2. LOAD ECOTWIN INDIA VERIFIED DATA PACK */
   useEffect(() => {
-    if (!coords || !viewer.current) return;
-    (async () => {
-      const data = await fetchAQIData(coords.lat, coords.lon);
-      setAQI(data.aqi);
-      setTraffic(data.traffic);
-      setBuildingDensity(data.buildingDensity);
-      
-      // FIXED: Update new states
-      setAreaType(data.areaType);
-      setTreeDensity(data.treeDensity);
-      setCounts({ buildings: data.buildingCount, trees: data.treeCount });
+    Promise.all([fetchStations(), fetchAnalytics(), fetchForensics(), fetchModelParams()])
+      .then(([stData, anData, frData, mpData]) => {
+        setStations(stData.stations);
+        setStationsRef(stData.stations);
+        setCityOrder(stData.cityOrder);
+        setAnalytics(anData);
+        setForensics(frData);
+        setModelParams(mpData);
+        setBackendError(null);
+      })
+      .catch(() => {
+        setBackendError("Cannot reach backend (http://localhost:5000). Start backend/server.js.");
+      });
+  }, []);
 
-      setSimulationResult(null);
-      setSelectedIntervention(null);
-      setShowAnalytics(false);
-
-      if (interventionRef.current) {
-        interventionRef.current.remove();
-        interventionRef.current = null;
-      }
-    })();
-  }, [coords]);
-
-  /* BUILDING HIGHLIGHT */
+  /* 3. LIVE OPEN-METEO FETCH WHEN ANY BUILDING/LOCATION IS CLICKED */
   useEffect(() => {
-    if (!viewer.current || aqi === null) return;
-    if (selectionController.current) {
-      selectionController.current.handler.destroy();
-      selectionController.current.clearSelection();
-    }
+    if (!clickedCoords) return;
+    setLiveLoading(true);
+    fetchAQIData(clickedCoords.lat, clickedCoords.lon)
+      .then((data) => setLiveData(data))
+      .catch(() => setLiveData(null))
+      .finally(() => setLiveLoading(false));
+  }, [clickedCoords]);
 
-    // FIXED: Removed 3rd argument (callback) to match cityMode.ts signature
-    selectionController.current = enableBuildingAQISelection(
-      viewer.current,
-      aqi
-    );
-
-    return () => selectionController.current?.clearSelection();
-  }, [aqi]);
-
-  /* UTILS */
-  const handleCitySearch = async (city: string) => {
+  /* 4. SHOW ONLY ONE SUBTLE PIN WHEN A STATION IS SELECTED FROM DASHBOARD */
+  useEffect(() => {
     if (!viewer.current) return;
-    const res = await fetch(`${API_BASE}/geocode?q=${encodeURIComponent(city)}`);
-    const data = await res.json();
-    if (!data[0]) return;
-    viewer.current.camera.flyTo({
-      destination: Cesium.Cartesian3.fromDegrees(Number(data[0].lon), Number(data[0].lat), 2500),
-      duration: 3,
+    showSelectedStationPin(viewer.current, selectedStation);
+  }, [selectedStation]);
+
+  const handleClearInterventions = () => {
+    deployedInterventionsRef.current.forEach((h) => {
+      try { h?.remove(); } catch { /* ignore */ }
     });
+    deployedInterventionsRef.current = [];
   };
 
-  /* SIMULATION */
+  const handleSelectStation = (station: StationInfo) => {
+    setSelectedStation(station);
+    setNearestMatch({
+      station,
+      distanceKm: 0,
+      withinCatchment: true,
+      withinNearby: true,
+    });
+    setClickedCoords({ lat: station.lat, lon: station.lon });
+    if (viewer.current) flyToStation(viewer.current, station);
+  };
+
+  const handleResetOverview = () => {
+    handleClearInterventions();
+    pickerRef.current?.clearSelection();
+    setSelectedStation(null);
+    setSimulationResult(null);
+    if (viewer.current) flyToIndiaOverview(viewer.current);
+  };
+
+  const handleCitySearch = async (query: string, lat?: number, lon?: number) => {
+    if (!viewer.current) return;
+    let targetLat = lat;
+    let targetLon = lon;
+    if (targetLat === undefined || targetLon === undefined) {
+      try {
+        const res = await fetch(`${API_BASE}/geocode?q=${encodeURIComponent(query)}`);
+        const data = await res.json();
+        if (!data[0]) {
+          toast.error("Location not found");
+          return;
+        }
+        targetLat = Number(data[0].lat);
+        targetLon = Number(data[0].lon);
+      } catch {
+        toast.error("Search unavailable");
+        return;
+      }
+    }
+    viewer.current.camera.flyTo({
+      destination: Cesium.Cartesian3.fromDegrees(targetLon, targetLat - 0.01, 1_500),
+      orientation: { heading: 0, pitch: Cesium.Math.toRadians(-45), roll: 0 },
+      duration: 2.0,
+    });
+    setClickedCoords({ lat: targetLat, lon: targetLon });
+    const match = findNearestStation(targetLat, targetLon, stations);
+    setNearestMatch(match);
+    if (match && match.withinCatchment) setSelectedStation(match.station);
+  };
+
+  /* 5. SIMULATE ONLY ON THE EXACT SELECTED BUILDING(S) */
   const handleSimulate = async () => {
-    if (!coords || !aqi || !selectedIntervention || !viewer.current) return;
-
-    enterStreetMode(viewer.current, coords.lat, coords.lon);
-
-    if (interventionRef.current) {
-      interventionRef.current.remove();
-      interventionRef.current = null;
+    if (!viewer.current || !selectedIntervention || selectedBuildings.length === 0) {
+      toast.error("Click one or more buildings on the globe first!");
+      return;
     }
 
-    // --- APPLY VISUALS ---
-    switch (selectedIntervention) {
-      case "Green Wall":
-        interventionRef.current = addGreenWall(viewer.current, coords.lat, coords.lon);
-        break;
-      case "Algae Panel":
-        interventionRef.current = addAlgaePanels(viewer.current, coords.lat, coords.lon);
-        break;
-      case "Direct Air Capture":
-        interventionRef.current = addDirectAirCapture(viewer.current, coords.lat, coords.lon);
-        break;
-      case "Building Retrofit":
-        interventionRef.current = addRetrofit(viewer.current, coords.lat, coords.lon);
-        break;
-      case "Biochar":
-        interventionRef.current = addBiochar(viewer.current, coords.lat, coords.lon);
-        break;
-      case "Cool Roof + Solar":
-        interventionRef.current = addCoolRoofSolar(viewer.current, coords.lat, coords.lon);
-        break;
-    }
+    setSimulating(true);
+    handleClearInterventions();
 
-    // Backend Call
     try {
-      const result = await runSimulation({
-        blockId: 1,
-        intervention: selectedIntervention as any,
-        currentAQI: aqi,
-        
-        // Context Data
-        buildingDensity: buildingDensity,
-        areaType: areaType, // FIXED: Now passing correctly
-        treeDensity: treeDensity, // FIXED: Now passing correctly
-        treeCount: counts.trees,
-        
-        traffic: traffic,
+      // Deploy chosen 3D intervention strictly at each selected building coordinate
+      for (const b of selectedBuildings) {
+        let handle: any = null;
+        switch (selectedIntervention) {
+          case "Green Wall":
+            handle = addGreenWall(viewer.current, b.lat, b.lon);
+            break;
+          case "Algae Panel":
+            handle = addAlgaePanels(viewer.current, b.lat, b.lon);
+            break;
+          case "Direct Air Capture":
+            handle = addDirectAirCapture(viewer.current, b.lat, b.lon);
+            break;
+          case "Building Retrofit":
+            handle = addRetrofit(viewer.current, b.lat, b.lon);
+            break;
+          case "Biochar":
+            handle = addBiochar(viewer.current, b.lat, b.lon);
+            break;
+          case "Cool Roof + Solar":
+            handle = addCoolRoofSolar(viewer.current, b.lat, b.lon);
+            break;
+        }
+        if (handle) deployedInterventionsRef.current.push(handle);
+      }
+
+      const first = selectedBuildings[0];
+      const baseAQI = liveData?.aqi || (selectedStation ? Math.round(selectedStation.meanPM25 * 1.8) : 120);
+      const count = selectedBuildings.length;
+
+      const res = await runSimulation({
+        blockId: count,
+        intervention: selectedIntervention,
+        currentAQI: baseAQI,
+        buildingDensity: liveData?.buildingDensity || "High",
+        areaType: liveData?.areaType || "urban",
+        treeDensity: liveData?.treeDensity || "Moderate",
+        treeCount: liveData?.treeCount || 0,
+        traffic: liveData?.traffic || "Unknown",
         userId: "guest",
-        lat: coords.lat,
-        lon: coords.lon
-        
-        // FIXED: Removed 'blockCount' as it doesn't exist on the interface
+        lat: first.lat,
+        lon: first.lon,
       });
 
-      setSimulationResult(result);
-      setCredits(result.credits);
-    } catch (error) {
-      console.error("Simulation failed:", error);
+      // Scale cost (INR) & CO2 reduction transparently by exact number of selected buildings
+      const unitCost = res.estimatedCost || INTERVENTION_COSTS[selectedIntervention] || 12000 * USD_TO_INR;
+      const scaled = {
+        ...res,
+        initialAQI: baseAQI,
+        buildingCount: count,
+        reductionAmount: Number((res.reductionAmount * count).toFixed(1)),
+        estimatedCost: unitCost * count,
+      };
+      setSimulationResult(scaled);
+      toast.success(`Simulated ${selectedIntervention} on ${count} selected building${count > 1 ? "s" : ""}`);
+    } catch {
+      toast.error("Simulation failed — check backend connection.");
+    } finally {
+      setSimulating(false);
     }
   };
 
   return (
-    <div style={{ width: "100vw", height: "100vh", position: "relative" }}>
+    <div style={{ width: "100vw", height: "100vh", position: "relative", background: "#0b1220", overflow: "hidden" }}>
+      {/* Clean 3D Globe — zero pillars, zero globe-wide PM2.5 color coding, zero legend bar */}
       <div ref={viewerRef} style={{ position: "absolute", inset: 0, zIndex: 0 }} />
 
-      {/* ANALYTICS OVERLAY */}
-      {showAnalytics && simulationResult && aqi && (
+      {backendError && (
+        <div style={{ position: "absolute", top: 14, left: "50%", transform: "translateX(-50%)", zIndex: 45, background: "rgba(185,28,28,0.92)", color: "#fff", padding: "8px 14px", borderRadius: 9, fontSize: "0.76rem" }}>
+          {backendError}
+        </div>
+      )}
+
+      {/* Detailed Simulation Analytics Overlay */}
+      {showAnalytics && simulationResult && (
         <AnalyticsView
-          initialAQI={aqi}
+          initialAQI={simulationResult.initialAQI}
           newAQI={simulationResult.newAQI}
-          intervention={selectedIntervention!}
+          intervention={selectedIntervention || "Green Wall"}
           reductionAmount={simulationResult.reductionAmount}
-          estimatedCost={simulationResult.estimatedCost || 0}
-          traffic={traffic || "Unknown"}
-          buildingDensity={buildingDensity || "Unknown"}
-          
-          // FIXED: Removed extra props (densityMultiplier, aiInsight)
-          // The result object contains everything needed
-          result={simulationResult} 
-          
+          estimatedCost={simulationResult.estimatedCost}
+          traffic={liveData?.traffic || "Unknown"}
+          buildingDensity={liveData?.buildingDensity || "High"}
+          result={simulationResult}
           onClose={() => setShowAnalytics(false)}
         />
       )}
 
-      {/* MAIN UI LAYER */}
-      <div style={{ position: "absolute", inset: 0, display: "flex", pointerEvents: "none", zIndex: 10 }}>
+      {/* LEFT: Original EcoBlocks Sidebar (building-scoped selection & simulation) */}
+      {!showAnalytics && (
         <Sidebar
           onSearch={handleCitySearch}
-          onLocateMe={(lat, lon) => {
-            if (!viewer.current) return;
-            viewer.current.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(lon, lat, 2500), duration: 2 });
-            setCoords({ lat, lon });
-          }}
-          onSelectIntervention={(val: any) => setSelectedIntervention(val)}
+          onLocateMe={(lat, lon) => handleCitySearch("Current Location", lat, lon)}
+          onSelectIntervention={setSelectedIntervention}
           onSimulate={handleSimulate}
+          onClearBuildings={() => {
+            pickerRef.current?.clearSelection();
+            handleClearInterventions();
+            setSimulationResult(null);
+          }}
+          onViewAnalytics={() => setShowAnalytics(true)}
           selectedIntervention={selectedIntervention}
+          selectedBuildings={selectedBuildings}
+          simulationSummary={
+            simulationResult
+              ? {
+                  intervention: selectedIntervention || "",
+                  buildingCount: simulationResult.buildingCount,
+                  newAQI: simulationResult.newAQI,
+                  initialAQI: simulationResult.initialAQI,
+                  reductionAmount: simulationResult.reductionAmount,
+                  estimatedCost: simulationResult.estimatedCost,
+                  estimatedDays: simulationResult.estimatedDays,
+                }
+              : null
+          }
+          isSimulating={simulating}
         />
+      )}
 
-        {!showAnalytics && (
-          <Dashboard
-            aqi={aqi}
-            traffic={traffic}
-            areaType={areaType}
-            treeDensity={treeDensity}
-            buildingDensity={buildingDensity}
-            intervention={selectedIntervention}
-            result={simulationResult}
-            onViewAnalytics={() => setShowAnalytics(true)}
-          />
-        )}
+      {/* RIGHT: Collapsible EcoTwin India Dashboard (side-by-side Live + Matched CPCB Station) */}
+      {!showAnalytics && stations.length > 0 && (
+        <EcoTwinPanel
+          stations={stations}
+          cityOrder={cityOrder}
+          selectedStation={selectedStation}
+          onSelectStation={handleSelectStation}
+          onResetOverview={handleResetOverview}
+          clickedCoords={clickedCoords}
+          liveBuildingData={liveData}
+          liveLoading={liveLoading}
+          nearestMatch={nearestMatch}
+          selectedBuildingCount={selectedBuildings.length}
+          analytics={analytics}
+          forensics={forensics}
+          modelParams={modelParams}
+        />
+      )}
 
-        <Wallet credits={credits} />
-      </div>
       <Toaster position="top-center" />
     </div>
   );

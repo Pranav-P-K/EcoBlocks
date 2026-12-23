@@ -1,11 +1,16 @@
 import * as Cesium from "cesium";
 
-export function initViewer(containerId: HTMLElement) {
-  Cesium.Ion.defaultAccessToken = import.meta.env.VITE_CESIUM_ION_TOKEN;
+const HAS_ION_TOKEN = Boolean(
+  import.meta.env.VITE_CESIUM_ION_TOKEN &&
+    String(import.meta.env.VITE_CESIUM_ION_TOKEN).trim().length > 10
+);
 
-  const viewer = new Cesium.Viewer(containerId, {
-    // Use WorldTerrain for accurate ground elevation under buildings
-    terrain: Cesium.Terrain.fromWorldTerrain(),
+export function initViewer(containerId: HTMLElement) {
+  if (HAS_ION_TOKEN) {
+    Cesium.Ion.defaultAccessToken = import.meta.env.VITE_CESIUM_ION_TOKEN;
+  }
+
+  const baseOptions: Cesium.Viewer.ConstructorOptions = {
     animation: false,
     timeline: false,
     geocoder: false,
@@ -16,27 +21,50 @@ export function initViewer(containerId: HTMLElement) {
     infoBox: false,
     selectionIndicator: false,
     shouldAnimate: true,
-  });
+    baseLayer: HAS_ION_TOKEN
+      ? undefined
+      : new Cesium.ImageryLayer(
+          new Cesium.UrlTemplateImageryProvider({
+            url: "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+            credit: "CARTO / OpenStreetMap",
+          })
+        ),
+  };
 
-  viewer.scene.globe.depthTestAgainstTerrain = true;
-  viewer.scene.highDynamicRange = true;
+  if (HAS_ION_TOKEN) {
+    baseOptions.terrain = Cesium.Terrain.fromWorldTerrain();
+  }
+
+  const viewer = new Cesium.Viewer(containerId, baseOptions);
+
+  viewer.scene.globe.depthTestAgainstTerrain = HAS_ION_TOKEN;
+  viewer.scene.highDynamicRange = false;
   viewer.scene.postProcessStages.fxaa.enabled = true;
+  viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString("#0b1220");
 
-  // ─── LOAD CESIUM OSM BUILDINGS (3D Block Tiles) ───
-  // We load this asynchronously so the viewer returns immediately
-  Cesium.createOsmBuildingsAsync().then((tileset) => {
-    // Optional: Style the buildings (e.g., make them white/gray)
-    tileset.style = new Cesium.Cesium3DTileStyle({
-      color: {
-        conditions: [
-          ["true", "color('white')"] // Standard blocky white look
-        ]
-      }
-    });
-    viewer.scene.primitives.add(tileset);
-  }).catch((error) => {
-    console.error("Error adding OSM Buildings:", error);
+  // Start immediately focused on India so all 12 CPCB stations pop on frame 1
+  viewer.camera.setView({
+    destination: Cesium.Cartesian3.fromDegrees(78.9629, 20.5937, 3_600_000),
+    orientation: {
+      heading: 0,
+      pitch: Cesium.Math.toRadians(-86),
+      roll: 0,
+    },
   });
+
+  // Load 3D OSM Buildings when Ion token is available
+  if (HAS_ION_TOKEN) {
+    Cesium.createOsmBuildingsAsync()
+      .then((tileset) => {
+        tileset.style = new Cesium.Cesium3DTileStyle({
+          color: { conditions: [["true", "color('#cbd5e1', 0.9)"]] },
+        });
+        viewer.scene.primitives.add(tileset);
+      })
+      .catch((error) => {
+        console.warn("OSM 3D Buildings skipped (Ion token issue):", error);
+      });
+  }
 
   return viewer;
 }

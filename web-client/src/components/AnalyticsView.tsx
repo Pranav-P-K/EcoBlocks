@@ -231,7 +231,7 @@ export const AnalyticsView: React.FC<Props> = ({
             <br />
             <strong>Total Impact:</strong> {reductionAmount.toFixed(1)} tons CO₂ reduced. 
             <br />
-            <strong>Financial Est:</strong> ${estimatedCost.toLocaleString()} initial investment.
+            <strong>Financial Est:</strong> ₹{estimatedCost.toLocaleString('en-IN')} initial investment.
             <br />
             Est. Time to Effectiveness: <strong>{result.estimatedDays} days</strong>.
           </p>

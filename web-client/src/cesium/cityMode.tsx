@@ -1,127 +1,139 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import * as Cesium from "cesium";
 
-/* -----------------------------------------------------
-   CITY MODE CAMERA
------------------------------------------------------ */
-export function enterCityMode(
-  viewer: Cesium.Viewer,
-  lat?: number,
-  lon?: number
-) {
-  viewer.scene.globe.enableLighting = true;
+export interface SelectedBuilding {
+  id: string;
+  lat: number;
+  lon: number;
+  name: string;
+}
 
+// Neutral selection tint ONLY on explicitly clicked building(s) — zero globe-wide PM2.5 color coding
+const SELECTED_TINT = Cesium.Color.fromCssColorString("#38bdf8").withAlpha(0.82);
+
+export function enterCityMode(viewer: Cesium.Viewer, lat?: number, lon?: number) {
+  viewer.scene.globe.enableLighting = false;
   if (lat !== undefined && lon !== undefined) {
     viewer.camera.flyTo({
-      destination: Cesium.Cartesian3.fromDegrees(lon, lat, 2500),
+      destination: Cesium.Cartesian3.fromDegrees(lon, lat, 1_600),
       duration: 1.5,
     });
   }
 }
 
-/* -----------------------------------------------------
-   AQI → COLOR MAPPING
------------------------------------------------------ */
-function getAQIColor(aqi: number): Cesium.Color {
-  if (aqi > 300) return Cesium.Color.MAROON.withAlpha(0.85);   // Hazardous
-  if (aqi > 200) return Cesium.Color.PURPLE.withAlpha(0.85);  // Very Unhealthy
-  if (aqi > 150) return Cesium.Color.RED.withAlpha(0.85);     // Unhealthy
-  if (aqi > 100) return Cesium.Color.ORANGE.withAlpha(0.85);  // Sensitive
-  if (aqi > 50) return Cesium.Color.YELLOW.withAlpha(0.85);  // Moderate
-  return Cesium.Color.GREEN.withAlpha(0.85);                  // Good
-}
-
-/* -----------------------------------------------------
-   BUILDING PICK + AQI HIGHLIGHT
------------------------------------------------------ */
-export function enableBuildingAQISelection(
-  viewer: Cesium.Viewer | null,
-  baseAqi: number | null
+/**
+ * Multi-building click-toggle selection + location fallback.
+ * - Clicking a 3D OSM building toggles it in/out of the selected buildings list and highlights ONLY that building.
+ * - Clicking open ground updates the clicked location for live weather/AQI & 15 km CPCB proximity matching.
+ */
+export function enableMultiBuildingSelection(
+  viewer: Cesium.Viewer,
+  callbacks: {
+    onBuildingsChange: (buildings: SelectedBuilding[]) => void;
+    onLocationClick: (lat: number, lon: number) => void;
+  }
 ) {
-  if (!viewer) return null;
-
   const scene = viewer.scene;
   const handler = new Cesium.ScreenSpaceEventHandler(scene.canvas);
 
-  // Track selected buildings
-  const selectedBuildings = new Map<
+  const selected = new Map<
     Cesium.Cesium3DTileFeature,
-    Cesium.Color
+    { info: SelectedBuilding; originalColor: Cesium.Color }
   >();
 
-  handler.setInputAction((movement: { position: Cesium.Cartesian2 }) => {
-    const picked = scene.pick(movement.position);
+  let seq = 0;
 
-    // Only proceed if a building feature is clicked
-    if (
-      !Cesium.defined(picked) ||
-      !(picked instanceof Cesium.Cesium3DTileFeature) ||
-      baseAqi === null
-    ) {
-      return;
-    }
+  const emitBuildings = () => {
+    callbacks.onBuildingsChange(Array.from(selected.values()).map((entry) => entry.info));
+  };
 
-    // Toggle behavior
-    if (selectedBuildings.has(picked)) {
-      // Restore original color
-      try {
-        // FIX: Cast picked to any to access .content
-        const feature = picked as any;
-        if (feature.content && !feature.content.isDestroyed()) {
-          picked.color = selectedBuildings.get(picked)!;
-        }
-      } catch (e) {
-        // Feature/Tile destroyed
+  const restoreFeatureColor = (feature: Cesium.Cesium3DTileFeature, color: Cesium.Color) => {
+    try {
+      const f = feature as any;
+      if (f && f.content && !f.content.isDestroyed()) {
+        feature.color = color;
       }
-      selectedBuildings.delete(picked);
-      return;
+    } catch {
+      // Tile may have unloaded while camera moved
+    }
+  };
+
+  handler.setInputAction((movement: { position: Cesium.Cartesian2 }) => {
+    // 1. Resolve click coordinates (3D surface first, ellipsoid fallback)
+    let cartesian: Cesium.Cartesian3 | undefined;
+    try {
+      if (scene.pickPositionSupported) {
+        cartesian = scene.pickPosition(movement.position);
+      }
+    } catch {
+      cartesian = undefined;
+    }
+    if (!cartesian || !Cesium.defined(cartesian)) {
+      cartesian = viewer.camera.pickEllipsoid(movement.position, scene.globe.ellipsoid);
     }
 
-    // Save original color
-    try {
-      // Deep clone the color to ensure we have a stable reference
-      selectedBuildings.set(picked, picked.color.clone());
-    } catch (e) {
-      // Fallback if color isn't readable
-      selectedBuildings.set(picked, Cesium.Color.WHITE.clone());
-    }
+    if (cartesian && Cesium.defined(cartesian)) {
+      const carto = Cesium.Cartographic.fromCartesian(cartesian);
+      const lat = Cesium.Math.toDegrees(carto.latitude);
+      const lon = Cesium.Math.toDegrees(carto.longitude);
+      callbacks.onLocationClick(lat, lon);
 
-    // Optional: simulate per-building AQI variation
-    const variance = Math.floor(Math.random() * 30) - 15;
-    const buildingAQI = Math.max(0, baseAqi + variance);
+      // 2. Check if user clicked a 3D OSM building
+      const picked = scene.pick(movement.position);
+      if (Cesium.defined(picked) && picked instanceof Cesium.Cesium3DTileFeature) {
+        if (selected.has(picked)) {
+          const entry = selected.get(picked)!;
+          restoreFeatureColor(picked, entry.originalColor);
+          selected.delete(picked);
+        } else {
+          let originalColor = Cesium.Color.WHITE.clone();
+          try {
+            if (picked.color) originalColor = picked.color.clone();
+          } catch {
+            originalColor = Cesium.Color.WHITE.clone();
+          }
 
-    // Apply AQI color
-    try {
-      picked.color = getAQIColor(buildingAQI);
-    } catch (e) {
-      // Ignore setting if failed
+          let rawName: string | undefined;
+          try {
+            rawName = picked.getProperty("name") || picked.getProperty("elementId")?.toString();
+          } catch {
+            rawName = undefined;
+          }
+
+          seq += 1;
+          const info: SelectedBuilding = {
+            id: `bldg-${seq}`,
+            lat,
+            lon,
+            name: rawName && rawName !== "undefined" ? String(rawName) : `Building #${seq}`,
+          };
+
+          try {
+            picked.color = SELECTED_TINT;
+          } catch {
+            // ignore tile setter error
+          }
+          selected.set(picked, { info, originalColor });
+        }
+        emitBuildings();
+      }
     }
   }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
 
   return {
-    handler,
     clearSelection() {
-      // Iterate over tracked buildings to restore colors
-      selectedBuildings.forEach((color, building) => {
-        try {
-          // FIX: Cast building to any to access .content
-          const feature = building as any;
-
-          // Robust check: Ensure building, content exist and are not destroyed
-          if (feature && feature.content && !feature.content.isDestroyed()) {
-            // WRAP SETTER IN TRY/CATCH: This is the specific fix for Model3DTileContent error
-            try {
-              building.color = color;
-            } catch (innerErr) {
-              // If the specific model inside the content is invalid/unloaded
-            }
-          }
-        } catch (error) {
-          // If the tile is fully unloaded/destroyed, access throws immediately
-        }
+      selected.forEach((entry, feature) => {
+        restoreFeatureColor(feature, entry.originalColor);
       });
-      selectedBuildings.clear();
+      selected.clear();
+      emitBuildings();
+    },
+    destroy() {
+      selected.forEach((entry, feature) => {
+        restoreFeatureColor(feature, entry.originalColor);
+      });
+      selected.clear();
+      handler.destroy();
     },
   };
 }

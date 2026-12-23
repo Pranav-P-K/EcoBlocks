@@ -1,0 +1,1241 @@
+{
+  "outliers": [
+    {
+      "city": "Delhi",
+      "city_code": 1,
+      "valid_city_days": 1066,
+      "original_mean": 102.33689493417212,
+      "q1": 44.700636448268924,
+      "q3": 139.84348958333334,
+      "iqr": 95.14285313506441,
+      "upper_fence": 282.55776928592996,
+      "outlier_count": 36,
+      "outlier_pct": 3.377110694183865,
+      "mean_after_removal": 94.10960147664876,
+      "pct_change_in_mean": -8.039420643762487,
+      "outlier_pct_2dp": 3.38,
+      "mean_after_removal_2dp": 94.11,
+      "pct_change_in_mean_2dp": -8.04
+    },
+    {
+      "city": "Bengaluru",
+      "city_code": 2,
+      "valid_city_days": 837,
+      "original_mean": 30.2408394559866,
+      "q1": 19.43435763888889,
+      "q3": 38.421458333333334,
+      "iqr": 18.987100694444443,
+      "upper_fence": 66.902109375,
+      "outlier_count": 18,
+      "outlier_pct": 2.1505376344086025,
+      "mean_after_removal": 28.734033108552797,
+      "pct_change_in_mean": -4.982686904663648,
+      "outlier_pct_2dp": 2.15,
+      "mean_after_removal_2dp": 28.73,
+      "pct_change_in_mean_2dp": -4.98
+    },
+    {
+      "city": "Chennai",
+      "city_code": 3,
+      "valid_city_days": 934,
+      "original_mean": 29.162366378832893,
+      "q1": 19.121927083333333,
+      "q3": 35.91191840277778,
+      "iqr": 16.789991319444447,
+      "upper_fence": 61.09690538194445,
+      "outlier_count": 29,
+      "outlier_pct": 3.1049250535331905,
+      "mean_after_removal": 27.361900225760223,
+      "pct_change_in_mean": -6.173937086187605,
+      "outlier_pct_2dp": 3.1,
+      "mean_after_removal_2dp": 27.36,
+      "pct_change_in_mean_2dp": -6.17
+    },
+    {
+      "city": "Kolkata",
+      "city_code": 4,
+      "valid_city_days": 1005,
+      "original_mean": 42.74187437284549,
+      "q1": 18.435000000000002,
+      "q3": 63.80526494565217,
+      "iqr": 45.37026494565217,
+      "upper_fence": 131.8606623641304,
+      "outlier_count": 8,
+      "outlier_pct": 0.7960199004975124,
+      "mean_after_removal": 41.94552294770688,
+      "pct_change_in_mean": -1.8631644887444228,
+      "outlier_pct_2dp": 0.8,
+      "mean_after_removal_2dp": 41.95,
+      "pct_change_in_mean_2dp": -1.86
+    },
+    {
+      "city": "Mumbai",
+      "city_code": 5,
+      "valid_city_days": 764,
+      "original_mean": 42.391330798009385,
+      "q1": 20.677960227272727,
+      "q3": 62.70243489583333,
+      "iqr": 42.0244746685606,
+      "upper_fence": 125.73914689867422,
+      "outlier_count": 1,
+      "outlier_pct": 0.13089005235602094,
+      "mean_after_removal": 42.281625519457194,
+      "pct_change_in_mean": -0.2587917776748414,
+      "outlier_pct_2dp": 0.13,
+      "mean_after_removal_2dp": 42.28,
+      "pct_change_in_mean_2dp": -0.26
+    }
+  ],
+  "persistence": [
+    {
+      "city": "Delhi",
+      "city_code": 1,
+      "valid_city_days": 1066,
+      "q75": 139.84348958333334,
+      "q75_2dp": 139.84,
+      "days_above_q75": 267,
+      "longest_run_length": 37,
+      "start_date": "2024-10-26",
+      "end_date": "2024-12-01",
+      "tied_max_runs_count": 1,
+      "all_max_runs": [
+        {
+          "start": "2024-10-26",
+          "end": "2024-12-01",
+          "length": 37
+        }
+      ],
+      "top5_runs": [
+        {
+          "start": "2024-10-26",
+          "end": "2024-12-01",
+          "length": 37
+        },
+        {
+          "start": "2025-11-06",
+          "end": "2025-11-28",
+          "length": 23
+        },
+        {
+          "start": "2024-01-10",
+          "end": "2024-01-31",
+          "length": 22
+        },
+        {
+          "start": "2023-12-21",
+          "end": "2024-01-08",
+          "length": 19
+        },
+        {
+          "start": "2023-11-13",
+          "end": "2023-11-27",
+          "length": 15
+        }
+      ]
+    },
+    {
+      "city": "Bengaluru",
+      "city_code": 2,
+      "valid_city_days": 837,
+      "q75": 38.421458333333334,
+      "q75_2dp": 38.42,
+      "days_above_q75": 209,
+      "longest_run_length": 15,
+      "start_date": "2023-02-05",
+      "end_date": "2023-02-19",
+      "tied_max_runs_count": 1,
+      "all_max_runs": [
+        {
+          "start": "2023-02-05",
+          "end": "2023-02-19",
+          "length": 15
+        }
+      ],
+      "top5_runs": [
+        {
+          "start": "2023-02-05",
+          "end": "2023-02-19",
+          "length": 15
+        },
+        {
+          "start": "2023-01-01",
+          "end": "2023-01-10",
+          "length": 10
+        },
+        {
+          "start": "2023-10-18",
+          "end": "2023-10-26",
+          "length": 9
+        },
+        {
+          "start": "2024-03-02",
+          "end": "2024-03-10",
+          "length": 9
+        },
+        {
+          "start": "2024-03-23",
+          "end": "2024-03-31",
+          "length": 9
+        }
+      ]
+    },
+    {
+      "city": "Chennai",
+      "city_code": 3,
+      "valid_city_days": 934,
+      "q75": 35.91191840277778,
+      "q75_2dp": 35.91,
+      "days_above_q75": 234,
+      "longest_run_length": 11,
+      "start_date": "2024-03-04",
+      "end_date": "2024-03-14",
+      "tied_max_runs_count": 1,
+      "all_max_runs": [
+        {
+          "start": "2024-03-04",
+          "end": "2024-03-14",
+          "length": 11
+        }
+      ],
+      "top5_runs": [
+        {
+          "start": "2024-03-04",
+          "end": "2024-03-14",
+          "length": 11
+        },
+        {
+          "start": "2025-02-04",
+          "end": "2025-02-12",
+          "length": 9
+        },
+        {
+          "start": "2025-11-08",
+          "end": "2025-11-16",
+          "length": 9
+        },
+        {
+          "start": "2024-12-29",
+          "end": "2025-01-05",
+          "length": 8
+        },
+        {
+          "start": "2025-12-06",
+          "end": "2025-12-13",
+          "length": 8
+        }
+      ]
+    },
+    {
+      "city": "Kolkata",
+      "city_code": 4,
+      "valid_city_days": 1005,
+      "q75": 63.80526494565217,
+      "q75_2dp": 63.81,
+      "days_above_q75": 251,
+      "longest_run_length": 41,
+      "start_date": "2023-12-21",
+      "end_date": "2024-01-30",
+      "tied_max_runs_count": 1,
+      "all_max_runs": [
+        {
+          "start": "2023-12-21",
+          "end": "2024-01-30",
+          "length": 41
+        }
+      ],
+      "top5_runs": [
+        {
+          "start": "2023-12-21",
+          "end": "2024-01-30",
+          "length": 41
+        },
+        {
+          "start": "2025-01-12",
+          "end": "2025-01-28",
+          "length": 17
+        },
+        {
+          "start": "2025-11-29",
+          "end": "2025-12-13",
+          "length": 15
+        },
+        {
+          "start": "2024-11-14",
+          "end": "2024-11-27",
+          "length": 14
+        },
+        {
+          "start": "2024-12-08",
+          "end": "2024-12-18",
+          "length": 11
+        }
+      ]
+    },
+    {
+      "city": "Mumbai",
+      "city_code": 5,
+      "valid_city_days": 764,
+      "q75": 62.70243489583333,
+      "q75_2dp": 62.7,
+      "days_above_q75": 191,
+      "longest_run_length": 17,
+      "start_date": "2024-11-21",
+      "end_date": "2024-12-07",
+      "tied_max_runs_count": 1,
+      "all_max_runs": [
+        {
+          "start": "2024-11-21",
+          "end": "2024-12-07",
+          "length": 17
+        }
+      ],
+      "top5_runs": [
+        {
+          "start": "2024-11-21",
+          "end": "2024-12-07",
+          "length": 17
+        },
+        {
+          "start": "2025-11-12",
+          "end": "2025-11-27",
+          "length": 16
+        },
+        {
+          "start": "2023-12-21",
+          "end": "2024-01-03",
+          "length": 14
+        },
+        {
+          "start": "2024-12-11",
+          "end": "2024-12-24",
+          "length": 14
+        },
+        {
+          "start": "2024-11-07",
+          "end": "2024-11-19",
+          "length": 13
+        }
+      ]
+    }
+  ],
+  "longestEpisode": {
+    "city": "Kolkata",
+    "start": "2023-12-21",
+    "end": "2024-01-30",
+    "length": 41,
+    "q75": 63.81,
+    "series": [
+      {
+        "date": "2023-12-11",
+        "pm25": 70.35,
+        "in_longest_run": false,
+        "above_q75": true
+      },
+      {
+        "date": "2023-12-12",
+        "pm25": 83.86,
+        "in_longest_run": false,
+        "above_q75": true
+      },
+      {
+        "date": "2023-12-13",
+        "pm25": 96.55,
+        "in_longest_run": false,
+        "above_q75": true
+      },
+      {
+        "date": "2023-12-14",
+        "pm25": 85.4,
+        "in_longest_run": false,
+        "above_q75": true
+      },
+      {
+        "date": "2023-12-15",
+        "pm25": 88.8,
+        "in_longest_run": false,
+        "above_q75": true
+      },
+      {
+        "date": "2023-12-16",
+        "pm25": 98.79,
+        "in_longest_run": false,
+        "above_q75": true
+      },
+      {
+        "date": "2023-12-17",
+        "pm25": 87.06,
+        "in_longest_run": false,
+        "above_q75": true
+      },
+      {
+        "date": "2023-12-18",
+        "pm25": 93.97,
+        "in_longest_run": false,
+        "above_q75": true
+      },
+      {
+        "date": "2023-12-21",
+        "pm25": 72.83,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2023-12-22",
+        "pm25": 76.66,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2023-12-23",
+        "pm25": 74.55,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2023-12-24",
+        "pm25": 65.71,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2023-12-25",
+        "pm25": 75.59,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2023-12-26",
+        "pm25": 90.86,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2023-12-27",
+        "pm25": 79.78,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2023-12-28",
+        "pm25": 86.23,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2023-12-29",
+        "pm25": 79.91,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2023-12-30",
+        "pm25": 74.02,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2023-12-31",
+        "pm25": 66.05,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-01",
+        "pm25": 68.55,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-02",
+        "pm25": 74.95,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-03",
+        "pm25": 67.86,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-04",
+        "pm25": 80.72,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-05",
+        "pm25": 98.97,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-06",
+        "pm25": 87.11,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-07",
+        "pm25": 83.38,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-08",
+        "pm25": 100.41,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-09",
+        "pm25": 89.18,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-10",
+        "pm25": 106.95,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-11",
+        "pm25": 88.29,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-12",
+        "pm25": 85.94,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-13",
+        "pm25": 86.13,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-14",
+        "pm25": 102.63,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-15",
+        "pm25": 96.24,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-16",
+        "pm25": 91.81,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-17",
+        "pm25": 79.92,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-18",
+        "pm25": 86.31,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-19",
+        "pm25": 82.46,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-20",
+        "pm25": 94.49,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-21",
+        "pm25": 120.2,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-22",
+        "pm25": 111.8,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-23",
+        "pm25": 108.41,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-24",
+        "pm25": 103.92,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-25",
+        "pm25": 96.83,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-26",
+        "pm25": 107.4,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-27",
+        "pm25": 78.77,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-28",
+        "pm25": 84.34,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-29",
+        "pm25": 91.0,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-30",
+        "pm25": 73.82,
+        "in_longest_run": true,
+        "above_q75": true
+      },
+      {
+        "date": "2024-01-31",
+        "pm25": 55.97,
+        "in_longest_run": false,
+        "above_q75": false
+      },
+      {
+        "date": "2024-02-01",
+        "pm25": 60.4,
+        "in_longest_run": false,
+        "above_q75": false
+      },
+      {
+        "date": "2024-02-02",
+        "pm25": 97.91,
+        "in_longest_run": false,
+        "above_q75": true
+      },
+      {
+        "date": "2024-02-03",
+        "pm25": 66.94,
+        "in_longest_run": false,
+        "above_q75": true
+      },
+      {
+        "date": "2024-02-04",
+        "pm25": 71.12,
+        "in_longest_run": false,
+        "above_q75": true
+      },
+      {
+        "date": "2024-02-08",
+        "pm25": 57.52,
+        "in_longest_run": false,
+        "above_q75": false
+      },
+      {
+        "date": "2024-02-09",
+        "pm25": 54.17,
+        "in_longest_run": false,
+        "above_q75": false
+      }
+    ]
+  },
+  "pmInversions": [
+    {
+      "station_id": "108",
+      "city": "Delhi",
+      "location_name": "Aya Nagar",
+      "paired_valid_hours": 24732,
+      "pm25_gt_pm10_hours": 706,
+      "inversion_pct": 2.85,
+      "max_excess_ugm3": 607.59
+    },
+    {
+      "station_id": "1553",
+      "city": "Bengaluru",
+      "location_name": "Bapuji Nagar",
+      "paired_valid_hours": 23085,
+      "pm25_gt_pm10_hours": 89,
+      "inversion_pct": 0.39,
+      "max_excess_ugm3": 517.25
+    },
+    {
+      "station_id": "288",
+      "city": "Chennai",
+      "location_name": "Velachery Res. Area",
+      "paired_valid_hours": 23838,
+      "pm25_gt_pm10_hours": 46,
+      "inversion_pct": 0.19,
+      "max_excess_ugm3": 110.27
+    },
+    {
+      "station_id": "162",
+      "city": "Bengaluru",
+      "location_name": "Btm Layout",
+      "paired_valid_hours": 23131,
+      "pm25_gt_pm10_hours": 15,
+      "inversion_pct": 0.06,
+      "max_excess_ugm3": 95.62
+    },
+    {
+      "station_id": "5810",
+      "city": "Mumbai",
+      "location_name": "Bandra Kurla Complex",
+      "paired_valid_hours": 20924,
+      "pm25_gt_pm10_hours": 12,
+      "inversion_pct": 0.06,
+      "max_excess_ugm3": 214.5
+    },
+    {
+      "station_id": "5363",
+      "city": "Chennai",
+      "location_name": "Perungudi",
+      "paired_valid_hours": 24803,
+      "pm25_gt_pm10_hours": 10,
+      "inversion_pct": 0.04,
+      "max_excess_ugm3": 234.0
+    },
+    {
+      "station_id": "5400",
+      "city": "Mumbai",
+      "location_name": "Borivali East",
+      "paired_valid_hours": 22735,
+      "pm25_gt_pm10_hours": 9,
+      "inversion_pct": 0.04,
+      "max_excess_ugm3": 51.04
+    },
+    {
+      "station_id": "301",
+      "city": "Delhi",
+      "location_name": "Anand Vihar",
+      "paired_valid_hours": 22966,
+      "pm25_gt_pm10_hours": 8,
+      "inversion_pct": 0.03,
+      "max_excess_ugm3": 169.75
+    },
+    {
+      "station_id": "1425",
+      "city": "Delhi",
+      "location_name": "Major Dhyan Chand National Stadium",
+      "paired_valid_hours": 25040,
+      "pm25_gt_pm10_hours": 3,
+      "inversion_pct": 0.01,
+      "max_excess_ugm3": 56.75
+    },
+    {
+      "station_id": "5618",
+      "city": "Chennai",
+      "location_name": "Gandhi Nagar Ennore",
+      "paired_valid_hours": 7092,
+      "pm25_gt_pm10_hours": 1,
+      "inversion_pct": 0.01,
+      "max_excess_ugm3": 0.01
+    },
+    {
+      "station_id": "296",
+      "city": "Kolkata",
+      "location_name": "Rabindra Bharati University",
+      "paired_valid_hours": 25312,
+      "pm25_gt_pm10_hours": 1,
+      "inversion_pct": 0.0,
+      "max_excess_ugm3": 2.96
+    },
+    {
+      "station_id": "5129",
+      "city": "Kolkata",
+      "location_name": "Bidhannagar",
+      "paired_valid_hours": 24985,
+      "pm25_gt_pm10_hours": 0,
+      "inversion_pct": 0.0,
+      "max_excess_ugm3": 0.0
+    }
+  ],
+  "pmInversionTotalHours": 900,
+  "pmPairedValidHours": 268643,
+  "flatlines": [
+    {
+      "station_id": "288",
+      "city": "Chennai",
+      "location_name": "Velachery Res. Area",
+      "events_ge_6h": 3,
+      "events_ge_12h": 3,
+      "longest_flat_hours": 295,
+      "longest_flat_value": 7.73,
+      "longest_flat_start": "2025-12-19 17:00",
+      "longest_flat_end": "2025-12-31 23:00"
+    },
+    {
+      "station_id": "1553",
+      "city": "Bengaluru",
+      "location_name": "Bapuji Nagar",
+      "events_ge_6h": 7,
+      "events_ge_12h": 5,
+      "longest_flat_hours": 42,
+      "longest_flat_value": 10.0,
+      "longest_flat_start": "2023-04-30 19:00",
+      "longest_flat_end": "2023-05-02 12:00"
+    },
+    {
+      "station_id": "162",
+      "city": "Bengaluru",
+      "location_name": "Btm Layout",
+      "events_ge_6h": 2,
+      "events_ge_12h": 1,
+      "longest_flat_hours": 17,
+      "longest_flat_value": 15.34,
+      "longest_flat_start": "2023-02-21 19:00",
+      "longest_flat_end": "2023-02-22 11:00"
+    },
+    {
+      "station_id": "5618",
+      "city": "Chennai",
+      "location_name": "Gandhi Nagar Ennore",
+      "events_ge_6h": 3,
+      "events_ge_12h": 1,
+      "longest_flat_hours": 14,
+      "longest_flat_value": 26.0,
+      "longest_flat_start": "2023-04-27 17:00",
+      "longest_flat_end": "2023-04-28 06:00"
+    },
+    {
+      "station_id": "5363",
+      "city": "Chennai",
+      "location_name": "Perungudi",
+      "events_ge_6h": 4,
+      "events_ge_12h": 1,
+      "longest_flat_hours": 12,
+      "longest_flat_value": 5.0,
+      "longest_flat_start": "2024-11-30 21:00",
+      "longest_flat_end": "2024-12-01 08:00"
+    },
+    {
+      "station_id": "108",
+      "city": "Delhi",
+      "location_name": "Aya Nagar",
+      "events_ge_6h": 1,
+      "events_ge_12h": 0,
+      "longest_flat_hours": 11,
+      "longest_flat_value": 20.0,
+      "longest_flat_start": "2024-05-03 22:00",
+      "longest_flat_end": "2024-05-04 08:00"
+    },
+    {
+      "station_id": "1425",
+      "city": "Delhi",
+      "location_name": "Major Dhyan Chand National Stadium",
+      "events_ge_6h": 0,
+      "events_ge_12h": 0,
+      "longest_flat_hours": 4,
+      "longest_flat_value": 23.0,
+      "longest_flat_start": "2025-03-18 16:00",
+      "longest_flat_end": "2025-03-18 19:00"
+    },
+    {
+      "station_id": "301",
+      "city": "Delhi",
+      "location_name": "Anand Vihar",
+      "events_ge_6h": 0,
+      "events_ge_12h": 0,
+      "longest_flat_hours": 4,
+      "longest_flat_value": 53.0,
+      "longest_flat_start": "2024-03-05 22:00",
+      "longest_flat_end": "2024-03-06 01:00"
+    },
+    {
+      "station_id": "296",
+      "city": "Kolkata",
+      "location_name": "Rabindra Bharati University",
+      "events_ge_6h": 0,
+      "events_ge_12h": 0,
+      "longest_flat_hours": 3,
+      "longest_flat_value": 77.07,
+      "longest_flat_start": "2025-12-02 10:00",
+      "longest_flat_end": "2025-12-02 12:00"
+    },
+    {
+      "station_id": "5129",
+      "city": "Kolkata",
+      "location_name": "Bidhannagar",
+      "events_ge_6h": 0,
+      "events_ge_12h": 0,
+      "longest_flat_hours": 3,
+      "longest_flat_value": 9.08,
+      "longest_flat_start": "2025-08-19 16:00",
+      "longest_flat_end": "2025-08-19 18:00"
+    },
+    {
+      "station_id": "5400",
+      "city": "Mumbai",
+      "location_name": "Borivali East",
+      "events_ge_6h": 0,
+      "events_ge_12h": 0,
+      "longest_flat_hours": 2,
+      "longest_flat_value": 25.05,
+      "longest_flat_start": "2023-06-21 12:00",
+      "longest_flat_end": "2023-06-21 13:00"
+    },
+    {
+      "station_id": "5810",
+      "city": "Mumbai",
+      "location_name": "Bandra Kurla Complex",
+      "events_ge_6h": 0,
+      "events_ge_12h": 0,
+      "longest_flat_hours": 2,
+      "longest_flat_value": 17.67,
+      "longest_flat_start": "2023-06-25 19:00",
+      "longest_flat_end": "2023-06-25 20:00"
+    }
+  ],
+  "sensorCaps": [
+    {
+      "station_id": "301",
+      "city": "Delhi",
+      "location_name": "Anand Vihar",
+      "max_pm25": 998.0,
+      "p99_9_pm25": 745.58,
+      "hours_gt_500": 334,
+      "hours_gt_750": 23,
+      "hours_gt_900": 4,
+      "hours_ge_995": 1
+    },
+    {
+      "station_id": "1425",
+      "city": "Delhi",
+      "location_name": "Major Dhyan Chand National Stadium",
+      "max_pm25": 991.0,
+      "p99_9_pm25": 671.27,
+      "hours_gt_500": 94,
+      "hours_gt_750": 14,
+      "hours_gt_900": 6,
+      "hours_ge_995": 0
+    },
+    {
+      "station_id": "1553",
+      "city": "Bengaluru",
+      "location_name": "Bapuji Nagar",
+      "max_pm25": 898.0,
+      "p99_9_pm25": 695.0,
+      "hours_gt_500": 90,
+      "hours_gt_750": 10,
+      "hours_gt_900": 0,
+      "hours_ge_995": 0
+    },
+    {
+      "station_id": "108",
+      "city": "Delhi",
+      "location_name": "Aya Nagar",
+      "max_pm25": 996.16,
+      "p99_9_pm25": 598.99,
+      "hours_gt_500": 52,
+      "hours_gt_750": 9,
+      "hours_gt_900": 4,
+      "hours_ge_995": 1
+    },
+    {
+      "station_id": "5363",
+      "city": "Chennai",
+      "location_name": "Perungudi",
+      "max_pm25": 952.67,
+      "p99_9_pm25": 403.91,
+      "hours_gt_500": 20,
+      "hours_gt_750": 16,
+      "hours_gt_900": 11,
+      "hours_ge_995": 0
+    },
+    {
+      "station_id": "288",
+      "city": "Chennai",
+      "location_name": "Velachery Res. Area",
+      "max_pm25": 949.32,
+      "p99_9_pm25": 300.14,
+      "hours_gt_500": 13,
+      "hours_gt_750": 4,
+      "hours_gt_900": 2,
+      "hours_ge_995": 0
+    },
+    {
+      "station_id": "5810",
+      "city": "Mumbai",
+      "location_name": "Bandra Kurla Complex",
+      "max_pm25": 637.27,
+      "p99_9_pm25": 221.5,
+      "hours_gt_500": 3,
+      "hours_gt_750": 0,
+      "hours_gt_900": 0,
+      "hours_ge_995": 0
+    },
+    {
+      "station_id": "162",
+      "city": "Bengaluru",
+      "location_name": "Btm Layout",
+      "max_pm25": 786.66,
+      "p99_9_pm25": 115.65,
+      "hours_gt_500": 2,
+      "hours_gt_750": 1,
+      "hours_gt_900": 0,
+      "hours_ge_995": 0
+    },
+    {
+      "station_id": "5618",
+      "city": "Chennai",
+      "location_name": "Gandhi Nagar Ennore",
+      "max_pm25": 526.0,
+      "p99_9_pm25": 260.34,
+      "hours_gt_500": 1,
+      "hours_gt_750": 0,
+      "hours_gt_900": 0,
+      "hours_ge_995": 0
+    },
+    {
+      "station_id": "5400",
+      "city": "Mumbai",
+      "location_name": "Borivali East",
+      "max_pm25": 589.88,
+      "p99_9_pm25": 195.32,
+      "hours_gt_500": 1,
+      "hours_gt_750": 0,
+      "hours_gt_900": 0,
+      "hours_ge_995": 0
+    },
+    {
+      "station_id": "296",
+      "city": "Kolkata",
+      "location_name": "Rabindra Bharati University",
+      "max_pm25": 314.72,
+      "p99_9_pm25": 221.26,
+      "hours_gt_500": 0,
+      "hours_gt_750": 0,
+      "hours_gt_900": 0,
+      "hours_ge_995": 0
+    },
+    {
+      "station_id": "5129",
+      "city": "Kolkata",
+      "location_name": "Bidhannagar",
+      "max_pm25": 483.42,
+      "p99_9_pm25": 213.0,
+      "hours_gt_500": 0,
+      "hours_gt_750": 0,
+      "hours_gt_900": 0,
+      "hours_ge_995": 0
+    }
+  ],
+  "totalHoursGt500": 612,
+  "totalHoursGe995": 2,
+  "exploratorySensitivityCurve": {
+    "Delhi": [
+      {
+        "cap": 150,
+        "pct_change": -40.483
+      },
+      {
+        "cap": 200,
+        "pct_change": -29.577
+      },
+      {
+        "cap": 250,
+        "pct_change": -20.703
+      },
+      {
+        "cap": 300,
+        "pct_change": -14.176
+      },
+      {
+        "cap": 400,
+        "pct_change": -6.819
+      },
+      {
+        "cap": 500,
+        "pct_change": -3.177
+      },
+      {
+        "cap": 600,
+        "pct_change": -1.566
+      },
+      {
+        "cap": 750,
+        "pct_change": -0.455
+      },
+      {
+        "cap": 900,
+        "pct_change": -0.155
+      }
+    ],
+    "Bengaluru": [
+      {
+        "cap": 150,
+        "pct_change": -5.951
+      },
+      {
+        "cap": 200,
+        "pct_change": -5.725
+      },
+      {
+        "cap": 250,
+        "pct_change": -5.346
+      },
+      {
+        "cap": 300,
+        "pct_change": -5.098
+      },
+      {
+        "cap": 400,
+        "pct_change": -4.43
+      },
+      {
+        "cap": 500,
+        "pct_change": -4.097
+      },
+      {
+        "cap": 600,
+        "pct_change": -3.32
+      },
+      {
+        "cap": 750,
+        "pct_change": -0.597
+      },
+      {
+        "cap": 900,
+        "pct_change": 0.0
+      }
+    ],
+    "Chennai": [
+      {
+        "cap": 150,
+        "pct_change": -3.501
+      },
+      {
+        "cap": 200,
+        "pct_change": -3.071
+      },
+      {
+        "cap": 250,
+        "pct_change": -2.653
+      },
+      {
+        "cap": 300,
+        "pct_change": -2.462
+      },
+      {
+        "cap": 400,
+        "pct_change": -2.12
+      },
+      {
+        "cap": 500,
+        "pct_change": -1.71
+      },
+      {
+        "cap": 600,
+        "pct_change": -1.456
+      },
+      {
+        "cap": 750,
+        "pct_change": -1.187
+      },
+      {
+        "cap": 900,
+        "pct_change": -0.81
+      }
+    ],
+    "Kolkata": [
+      {
+        "cap": 150,
+        "pct_change": -3.047
+      },
+      {
+        "cap": 200,
+        "pct_change": -0.855
+      },
+      {
+        "cap": 250,
+        "pct_change": -0.356
+      },
+      {
+        "cap": 300,
+        "pct_change": -0.249
+      },
+      {
+        "cap": 400,
+        "pct_change": -0.057
+      },
+      {
+        "cap": 500,
+        "pct_change": 0.0
+      },
+      {
+        "cap": 600,
+        "pct_change": 0.0
+      },
+      {
+        "cap": 750,
+        "pct_change": 0.0
+      },
+      {
+        "cap": 900,
+        "pct_change": 0.0
+      }
+    ],
+    "Mumbai": [
+      {
+        "cap": 150,
+        "pct_change": -1.714
+      },
+      {
+        "cap": 200,
+        "pct_change": -0.682
+      },
+      {
+        "cap": 250,
+        "pct_change": -0.347
+      },
+      {
+        "cap": 300,
+        "pct_change": -0.215
+      },
+      {
+        "cap": 400,
+        "pct_change": -0.164
+      },
+      {
+        "cap": 500,
+        "pct_change": -0.117
+      },
+      {
+        "cap": 600,
+        "pct_change": -0.034
+      },
+      {
+        "cap": 750,
+        "pct_change": 0.0
+      },
+      {
+        "cap": 900,
+        "pct_change": 0.0
+      }
+    ]
+  },
+  "disclaimer": "Statistical upper Tukey outliers and extreme readings (>500 \u00b5g/m\u00b3) are NOT proven measurement errors; they require QA/QC corroboration."
+}

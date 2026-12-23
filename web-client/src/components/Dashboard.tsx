@@ -37,14 +37,14 @@ const getAQIColor = (aqi: number) => {
   return '#673AB7';
 };
 
-// Estimated total costs (Fallback)
+// Estimated total costs in INR (1 USD = ₹85 reference rate)
 const INTERVENTION_COSTS: Record<string, number> = {
-  "Green Wall": 12000,
-  "Algae Panel": 25000,
-  "Direct Air Capture": 80000,
-  "Building Retrofit": 45000,
-  "Biochar": 8000,
-  "Cool Roof + Solar": 35000
+  "Green Wall": 1020000,
+  "Algae Panel": 2125000,
+  "Direct Air Capture": 6800000,
+  "Building Retrofit": 3825000,
+  "Biochar": 680000,
+  "Cool Roof + Solar": 2975000
 };
 
 const INTERVENTION_RATES: Record<string, string> = {
@@ -157,7 +157,7 @@ export const Dashboard: React.FC<Props> = ({
           <div className="stat-row" style={{ alignItems: 'flex-start' }}>
             <span>Est. Cost</span>
             <div style={{ textAlign: 'right' }}>
-              <strong style={{ display: 'block' }}>${currentCost.toLocaleString()}</strong>
+              <strong style={{ display: 'block' }}>₹{currentCost.toLocaleString('en-IN')}</strong>
               {currentRate && (
                 <span style={{ fontSize: '0.75rem', color: '#666', fontWeight: 'normal' }}>
                   ({currentRate})
