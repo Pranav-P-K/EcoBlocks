@@ -69,9 +69,17 @@ export const Sidebar: React.FC<Props> = ({
     if (query.length > 2) {
       debounceRef.current = setTimeout(async () => {
         try {
-          const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000/api";
-          const res = await fetch(`${API_BASE}/geocode?q=${encodeURIComponent(query)}`);
-          const data = await res.json();
+          const envBase = import.meta.env.VITE_API_BASE ? String(import.meta.env.VITE_API_BASE).replace(/\/$/, "") : "";
+          const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+          const apiBase = envBase || (isLocal ? "http://localhost:5000/api" : "");
+          let data: any[] = [];
+          if (apiBase) {
+            const res = await fetch(`${apiBase}/geocode?q=${encodeURIComponent(query)}`);
+            data = await res.json();
+          } else {
+            const nom = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=5`);
+            data = await nom.json();
+          }
           if (Array.isArray(data) && data.length > 0) {
             setSuggestions(data);
             setShowSuggestions(true);

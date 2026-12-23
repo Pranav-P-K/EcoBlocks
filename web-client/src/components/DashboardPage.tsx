@@ -39,7 +39,13 @@ import { Sidebar } from "./Sidebar";
 import { EcoTwinPanel } from "./EcoTwinPanel";
 import { AnalyticsView } from "./AnalyticsView";
 
-const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000/api";
+const ENV_API_BASE = import.meta.env.VITE_API_BASE
+  ? String(import.meta.env.VITE_API_BASE).replace(/\/$/, "")
+  : "";
+const IS_LOCALHOST =
+  typeof window !== "undefined" &&
+  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+const API_BASE: string | null = ENV_API_BASE || (IS_LOCALHOST ? "http://localhost:5000/api" : null);
 
 const USD_TO_INR = 85;
 const INTERVENTION_COSTS: Record<string, number> = {
@@ -133,7 +139,7 @@ const DashboardPage: React.FC = () => {
         setBackendError(null);
       })
       .catch(() => {
-        setBackendError("Cannot reach backend (http://localhost:5000). Start backend/server.js.");
+        setBackendError("Could not load air-quality dataset. Verify /data/*.json files or VITE_API_BASE.");
       });
   }, []);
 
@@ -186,8 +192,18 @@ const DashboardPage: React.FC = () => {
     let targetLon = lon;
     if (targetLat === undefined || targetLon === undefined) {
       try {
-        const res = await fetch(`${API_BASE}/geocode?q=${encodeURIComponent(query)}`);
-        const data = await res.json();
+        let data: any[] = [];
+        if (API_BASE) {
+          const res = await fetch(`${API_BASE}/geocode?q=${encodeURIComponent(query)}`);
+          data = await res.json();
+        }
+        if (!data[0]) {
+          // Direct browser fallback to Nominatim (zero backend required!)
+          const nom = await fetch(
+            `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=5`
+          );
+          data = await nom.json();
+        }
         if (!data[0]) {
           toast.error("Location not found");
           return;
